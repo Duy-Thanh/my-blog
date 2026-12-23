@@ -36,5 +36,5 @@ I wrote this entire series with the assumption that you are using Linux, for mac
 - **Docker (Windows)**: [https://docs.docker.com/desktop/setup/install/windows-install/](https://docs.docker.com/desktop/setup/install/windows-install/)
 - **macOS**: [https://docs.docker.com/desktop/setup/install/mac-install/](https://docs.docker.com/desktop/setup/install/mac-install/)
 
-Or, on macOS, you can also use OrbStack: [https://docs.orbstack.dev/quick-start](https://docs.orbstack.dev/quick-start)
+Or, on macOS, you can also use **OrbStack** (*Note, this is not an advertisement!*): [https://docs.orbstack.dev/quick-start](https://docs.orbstack.dev/quick-start)
 
