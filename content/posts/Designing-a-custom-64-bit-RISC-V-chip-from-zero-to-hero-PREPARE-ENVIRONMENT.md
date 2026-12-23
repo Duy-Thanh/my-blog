@@ -38,3 +38,14 @@ I wrote this entire series with the assumption that you are using Linux, for mac
 
 Or, on macOS, you can also use **OrbStack** (*Note, this is not an advertisement!*): [https://docs.orbstack.dev/quick-start](https://docs.orbstack.dev/quick-start)
 
+# Why Docker?
+
+Like I said, if you're using Linux, it's up to you whether you want to use Docker or not, because it's native Linux. However, for those who are using Microsoft Windows or macOS, they need to use Docker, because the tools we are about to use throughout are developed for Linux.
+
+Docker is not virtualization like QEMU KVM or VMWare or VirtualBox that you often see. Docker does not virtualize any hardware, instead, it takes advantage of the Linux kernel with its accompanying feature called Namespace for isolation. That means our containers will use the same Linux kernel as the host operating system. This accidentally turns Linux into Docker's home turf
+
+For Microsoft Windows, Docker will need to create a Linux virtual machine and then run containers using the Linux kernel in that virtual machine. That's probably the reason why running Docker on Windows usually takes more resources, because the Windows kernel (NT Kernel) is not the Linux kernel and as far as I remember, the NT Kernel doesn't have this Namespace feature
+
+As for macOS, I haven't researched how Docker runs on it, but I guess there still needs to be a Linux virtual machine, since macOS uses XNU, which is a separate kernel not Linux. If there is anything wrong or missing, please feel free to add and correct it for me!
+
+# Install Docker
