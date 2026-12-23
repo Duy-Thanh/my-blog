@@ -139,3 +139,14 @@ flowchart TB
 ```
 
 # Install Docker
+
+Installing Docker is quite simple; you can use the default package manager for the Linux distribution you are running. However, if you prefer not to do that (as I do), you can perform a manual installation using the installer provided directly by Docker
+
+Open Terminal and type:
+
+```sh
+curl -fsSL https://get.docker.com -o get-docker.sh
+sh get-docker.sh
+rm get-docker.sh
+```
+
