@@ -316,3 +316,7 @@ We'll tackle the first two quickly. On most modern distros, the default is alway
 CMD ["/bin/bash"]
 ```
 
+This command specifies when the container starts, which command it will run. Since `/bin/bash` is an executable file, we can absolutely use CMD to launch `/bin/bash` **after the entire initialization and installation process of our previous software and the internal image has been completed**
+
+I bolded them for a reason. Yes, this command will be placed at the **end of the Dockerfile**, although it can be placed anywhere, and it depends on the purpose and intention of the programmer. That means, with this image, we will not need to run any more special commands, we will just need to run `/bin/bash`, because we are doing a chip design project, and all the software we have installed before and no further configuration is needed
+
