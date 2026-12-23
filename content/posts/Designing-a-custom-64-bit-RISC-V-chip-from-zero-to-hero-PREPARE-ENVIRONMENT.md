@@ -44,22 +44,98 @@ Like I said, if you're using Linux, it's up to you whether you want to use Docke
 
 Docker is not virtualization like QEMU KVM or VMWare or VirtualBox that you often see. Docker does not virtualize any hardware, instead, it takes advantage of the Linux kernel with its accompanying feature called Namespace for isolation. That means our containers will use the same Linux kernel as the host operating system. This accidentally turns Linux into Docker's home turf
 
+```mermaid
+flowchart TB
+    subgraph VM["VIRTUAL MACHINE ARCHITECTURE"]
+        direction TB
+        VAPP["Application"]
+        VGUEST["Guest Operating System"]
+        VHYP["Hypervisor"]
+        VHOST["Host Operating System"]
+        VHW["Physical Hardware"]
+
+        VAPP --> VGUEST
+        VGUEST --> VHYP
+        VHYP --> VHOST
+        VHOST --> VHW
+    end
+
+    subgraph DOCKER["DOCKER CONTAINER ARCHITECTURE"]
+        direction TB
+        DAPP["Application"]
+        DLIB["Application Libraries"]
+        DC["Container Runtime"]
+        DENGINE["Docker Engine"]
+        DKERNEL["Shared Host Kernel"]
+        DHW["Physical Hardware"]
+
+        DAPP --> DLIB
+        DLIB --> DC
+        DC --> DENGINE
+        DENGINE --> DKERNEL
+        DKERNEL --> DHW
+    end
+
+    style VM fill:#3e2723,stroke:#ffab91,color:#fff
+    style DOCKER fill:#0d47a1,stroke:#90caf9,color:#fff
+```
+
 For Microsoft Windows, Docker will need to create a Linux virtual machine and then run containers using the Linux kernel in that virtual machine. That's probably the reason why running Docker on Windows usually takes more resources, because the Windows kernel (NT Kernel) is not the Linux kernel and as far as I remember, the NT Kernel doesn't have this Namespace feature
 
 As for macOS, I haven't researched how Docker runs on it, but I guess there still needs to be a Linux virtual machine, since macOS uses XNU, which is a separate kernel not Linux. If there is anything wrong or missing, please feel free to add and correct it for me!
 
-# Install Docker
+The following figure describes the architectural overview of Docker
 
 ```mermaid
-sequenceDiagram
-    participant Alice
-    participant Bob
-    Alice->>John: Hello John, how are you?
-    loop Healthcheck
-        John->>John: Fight against hypochondria
+flowchart TB
+    subgraph HOST["HOST MACHINE"]
+        direction TB
+        OS["Host Operating System<br/>Linux / Windows / macOS"]
+
+        subgraph DOCKER["DOCKER ENGINE"]
+            direction TB
+            API["Docker API"]
+            DAEMON["Docker Daemon<br/>(dockerd)"]
+
+            subgraph IMAGES["IMAGE STORAGE"]
+                IMG1["Ubuntu Image"]
+                IMG2["Nginx Image"]
+                IMG3["MySQL Image"]
+            end
+
+            subgraph CONTAINERS["RUNNING CONTAINERS"]
+                C1["Container 1<br/>Ubuntu Application"]
+                C2["Container 2<br/>Nginx Web Server"]
+                C3["Container 3<br/>MySQL Database"]
+            end
+
+            API --> DAEMON
+            DAEMON --> IMAGES
+            DAEMON --> CONTAINERS
+
+            IMG1 -.-> C1
+            IMG2 -.-> C2
+            IMG3 -.-> C3
+        end
+
+        KERNEL["Host Kernel<br/>Process / Network / Filesystem"]
+        OS --> DOCKER
+        DOCKER --> KERNEL
     end
-    Note right of John: Rational thoughts <br/>prevail!
-    John-->>Alice: Great!
-    John->>Bob: How about you?
-    Bob-->>John: Jolly good!
+
+    USER["Developer / User"] --> API
+
+    classDef host fill:#263238,stroke:#90a4ae,color:#fff
+    classDef engine fill:#1565c0,stroke:#64b5f6,color:#fff
+    classDef image fill:#4527a0,stroke:#9575cd,color:#fff
+    classDef container fill:#00695c,stroke:#4db6ac,color:#fff
+    classDef kernel fill:#37474f,stroke:#78909c,color:#fff
+
+    class OS,USER host
+    class API,DAEMON engine
+    class IMG1,IMG2,IMG3 image
+    class C1,C2,C3 container
+    class KERNEL kernel
 ```
+
+# Install Docker
