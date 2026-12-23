@@ -204,7 +204,7 @@ That's the section for Gentoo users. **Starting from this section onwards will b
 
 Next is to turn on the service for Docker:
 
-*(Note, the systemd part can **apply** to other distros that also use systemd such as Debian, RHEL, Ubuntu, not necessarily Gentoo, so you can use this part if your computer is running systemd, or if you use OpenRC, use the Open part)*
+*(Note, the systemd part can **apply** to other distros that also use systemd such as Debian, RHEL, Ubuntu, not necessarily Gentoo, so you can use this part if your computer is running systemd, or if you use OpenRC, use the OpenRC part)*
 
 **OpenRC**:
 
