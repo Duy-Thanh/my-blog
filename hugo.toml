@@ -22,6 +22,7 @@ enableEmoji = true
   ShowBreadCrumbs = true     # Hiện Breadcrumb (Google rất thích cái này)
   defaultTheme = "dark"                   # Mặc định bật Dark Mode bao ngầu
   ShowCodeCopyButtons = true             # Hiện nút Copy góc phải ở mọi code block
+  ShowReadingTime = true
 
 [params.homeInfoParams]
   Title = "Welcome to my little corner!"
