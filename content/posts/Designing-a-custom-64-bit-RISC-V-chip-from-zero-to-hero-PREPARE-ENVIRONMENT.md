@@ -22,3 +22,19 @@ Now, let's get started setting up the environment!
 
 # What do you need?
 
+- A Linux computer
+- A development and testing toolkit for SystemVerilog
+
+You can use any Linux distro you want, because the toolkits we need are developed for Linux.
+
+However, what if you are using Linux but don't want your environment to be contaminated, or for some reason you don't want to install that toolkit on your Linux, or are you using Microsoft Windows or macOS?
+
+Don't worry, we have a very powerful tool for this: **Docker**. This is also a great tool and can run cross-platform (although with Microsoft Windows, you need to get used to the GUI written in Electron which is quite heavy)
+
+I wrote this entire series with the assumption that you are using Linux, for macOS and Microsoft Windows, here are useful links that can help you install Docker (I use Google to find these links):
+
+- **Docker (Windows)**: [https://docs.docker.com/desktop/setup/install/windows-install/](https://docs.docker.com/desktop/setup/install/windows-install/)
+- **macOS**: [https://docs.docker.com/desktop/setup/install/mac-install/](https://docs.docker.com/desktop/setup/install/mac-install/)
+
+Or, on macOS, you can also use OrbStack: [https://docs.orbstack.dev/quick-start](https://docs.orbstack.dev/quick-start)
+
