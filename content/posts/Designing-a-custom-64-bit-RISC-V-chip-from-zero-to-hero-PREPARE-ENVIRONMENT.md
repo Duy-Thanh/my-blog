@@ -49,3 +49,17 @@ For Microsoft Windows, Docker will need to create a Linux virtual machine and th
 As for macOS, I haven't researched how Docker runs on it, but I guess there still needs to be a Linux virtual machine, since macOS uses XNU, which is a separate kernel not Linux. If there is anything wrong or missing, please feel free to add and correct it for me!
 
 # Install Docker
+
+```mermaid
+sequenceDiagram
+    participant Alice
+    participant Bob
+    Alice->>John: Hello John, how are you?
+    loop Healthcheck
+        John->>John: Fight against hypochondria
+    end
+    Note right of John: Rational thoughts <br/>prevail!
+    John-->>Alice: Great!
+    John->>Bob: How about you?
+    Bob-->>John: Jolly good!
+```
