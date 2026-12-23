@@ -7,6 +7,7 @@ description = 'From zero to hero: Design your own chip!'
 +++
 
 *Written in 2026-12-23 05:09 UTC*
+
 *Status: In progress*
 
 # My foreword and a few words to everyone
