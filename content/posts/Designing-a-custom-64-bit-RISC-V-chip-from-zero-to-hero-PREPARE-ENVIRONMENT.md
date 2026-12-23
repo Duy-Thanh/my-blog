@@ -144,9 +144,38 @@ Installing Docker is quite simple; you can use the default package manager for t
 
 Open Terminal and type:
 
-```sh
+```bash
 curl -fsSL https://get.docker.com -o get-docker.sh
 sh get-docker.sh
 rm get-docker.sh
 ```
 
+**Note to Gentoo users**: The above script will **not work** and you will need to follow the steps below. Note, these steps are **only for Gentoo**, if you are not using Gentoo please skip this part
+
+Open Terminal and type:
+
+```bash
+sudo emerge --ask app-containers/docker
+```
+
+**Press "Y"** button on the keyboard to enable installation:
+
+```bash
+nek0c7@gentoo ~ $ sudo emerge --ask app-containers/docker
+Password: 
+
+These are the packages that would be merged, in order:
+
+Calculating dependencies ... done!
+Dependency resolution took 4.17 s (backtrack: 0/20).
+
+[ebuild  N     ] app-containers/runc-1.5.3  USE="seccomp -apparmor (-selinux) -test" 
+[binary  N g   ] acct-group/docker-0-r3-2 
+[binary  N g   ] sys-process/tini-0.19.0-r2-7  USE="args static" 
+[binary  N g   ] app-containers/containerd-2.4.2-3  USE="cri seccomp -apparmor -btrfs -device-mapper (-selinux) -test" 
+[binary  N g   ] app-containers/docker-29.9.3-3  USE="container-init overlay2 seccomp -apparmor -btrfs (-cuda) (-selinux) -systemd" 
+
+Would you like to merge these packages? [Yes/No]
+```
+
+Installation will take some time, so please be patient. It usually takes a few minutes if you use Gentoo's pre-built binary, but if you don't enable the repository to use Gentoo's pre-built binary, your computer will have to be rebuilt and it will take a long time!
