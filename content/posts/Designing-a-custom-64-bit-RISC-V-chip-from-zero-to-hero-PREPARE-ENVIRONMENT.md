@@ -320,3 +320,8 @@ This command specifies when the container starts, which command it will run. Sin
 
 I bolded them for a reason. Yes, this command will be placed at the **end of the Dockerfile**, although it can be placed anywhere, and it depends on the purpose and intention of the programmer. That means, with this image, we will not need to run any more special commands, we will just need to run `/bin/bash`, because we are doing a chip design project, and all the software we have installed before and no further configuration is needed
 
+By the way, here's a great question:
+
+*"So when launching a container, when using CMD ["/bin/bash"], NO SHELL is running before, then, how is the /bin/bash command launched?"*
+
+In fact, Docker does not need to have a shell running before launching `/bin/bash`. Docker Runtime (`runc`, where `runc` is an executable file that runs on the host operating system) uses syscall to spawn processes. Syscall (System Call) is the gateway for user area applications (Ring 3/EL0) to communicate and use kernel services that are located in a higher privileged area (Ring 0/EL1).
