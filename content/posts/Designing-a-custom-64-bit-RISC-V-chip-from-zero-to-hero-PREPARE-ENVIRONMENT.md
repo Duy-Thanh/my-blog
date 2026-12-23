@@ -271,3 +271,33 @@ For more examples and ideas, visit:
  https://docs.docker.com/get-started/
 ```
 
+# What will you need?
+
+We have installed Docker on our device, however, having just installed Docker we cannot do anything right away, because we are still missing the Docker image, and now we will need to build the Docker image ourselves
+
+Docker allows us to define our own `Dockerfile`, in which we will declare the OS image we want to use, as well as optionally run commands using `RUN`
+
+We need to do three things:
+
+- Which OS should we choose?
+- What tools do we need for this project?
+- What problems might we encounter?
+
+Okay, the first question is an open question. However, I recommend that you use an OS that is a popular distro like Debian or Ubuntu, because they have a huge application store and a large user base (that's right, a large user base means a large amount of software built for it. This is also true for distros, where many users from many different professions and different uses use the same distro, there are also more software compiled for that distro and there is a larger community to help you if you encounter problems. problem with that tool on that distro)
+
+Here, I will choose Debian. You can choose Ubuntu, and the way to install software is quite similar because they both use the APT package manager and `.deb` file. Remember to look up the image name for the operating system you are using on the official website [https://hub.docker.com/u/library](https://hub.docker.com/u/library)
+
+Next is what we will install. I will list the software that in this series we will use:
+
+| Packages                     | Main uses                                                       | Why is this RV64I project needed?                                                                                                                                                                                                                                                        |
+| ---------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| build-essential              | Pre-installed gcc, g++, libc-dev and basic C/C++ compiler tools | Verilator does not run the simulation directly but compiles your SystemVerilog code into C++ code. Without this set, the simulation binary cannot be compiled                                                                                                                            |
+| make                         | Build automation tool via Makefile.                             | Run a single command (e.g., \`make sim\`, \`make lint\`, \`make wave...\`) instead of retyping a long, cumbersome string of parameters every time you modify your code. (Actually, \`build-essential\` already includes \`make\`, but I’ve listed it explicitly for the sake of clarity) |
+| git                          | Source code version management                                  | Used to manage project repo and later clone standard test suites (such as riscv-tests rv64ui version) to run CPU tests                                                                                                                                                                   |
+| ca-certificates              | Original set of SSL/TLS certificates                            | Without it, the Debian slim container will report an HTTPS authentication error every time you use git clone or download files from GitHub                                                                                                                                               |
+| python3                      | Python interpreter                                              | Write some small auxiliary scripts: convert 64-bit binary files to .hex, load into $readmemh, automatically generate test vectors, or parse log results                                                                                                                                  |
+| verilator                    | High-speed SystemVerilog compiler and lint                      | Main tools. It both checks harsh hardware errors (accidental latches, 32/64 bit width deviation, multiple drivers), and compiles SV circuits to C++ to run testbench super fast                                                                                                          |
+| iverilog                     | Icarus Verilog (lightweight emulator)                           | Used to quickly test small modules when first learning to type SV syntax (-g2012), no need to write cumbersome C++ testbench like Verilator                                                                                                                                              |
+| gtkwave                      | Waveform viewer                                                 | Open the .vcd / .fst file to look at each edge of the clock pulse, see if the 64-bit register jumps to the right or wrong value. (If you already have GTKWave installed on the host computer, you can remove this package from the Dockerfile to lighten the image)                      |
+| gcc-riscv64-unknown-elf      | C/ASM to RISC-V bare-metal cross-compiler                       | It's already a genuine 64-bit product, just pass the -march=rv64i -mabi=lp64 flag to translate the C/Assembly code straight into the program for your RV64I CPU                                                                                                                          |
+| binutils-riscv64-unknown-elf | RISC-V binary processing toolkit (as, ld, objdump, objcopy)     | Use objdump -d to examine the machine code generated by the Assembly (especially the \*W commands with LD/SD), and objcopy to extract the raw binary/hex file to load into Instruction Memory                                                                                            |
