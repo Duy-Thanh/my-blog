@@ -28,4 +28,6 @@ Enjoy reading and crafting your very own chip!
 
 [Designing a custom 64-bit RISC-V chip from zero to hero: DISCLAIMER AND CREDITS](https://nek0c7.pages.dev/posts/designing-a-custom-64-bit-risc-v-chip-from-zero-to-hero-disclamer)
 
+[Designing a custom 64-bit RISC-V chip from zero to hero: PREPARE ENVIRONMENT](https://nek0c7.pages.dev/posts/designing-a-custom-64-bit-risc-v-chip-from-zero-to-hero-prepare-environment)
+
 *Designing a custom 64-bit RISC-V chip from zero to hero: PREFACE* **(Coming Soon!)**
