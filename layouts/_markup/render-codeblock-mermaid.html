@@ -1,4 +1,10 @@
 <pre class="mermaid">
   {{ .Inner | htmlEscape | safeHTML }}
 </pre>
-{{ .Page.Store.Set "hasMermaid" true }}
+{{ if not (.Page.Store.Get "hasMermaid") }}
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: document.body.classList.contains('dark') || document.documentElement.dataset.theme === 'dark' ? 'dark' : 'default' });
+  </script>
+  {{ .Page.Store.Set "hasMermaid" true }}
+{{ end }}
