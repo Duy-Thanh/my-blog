@@ -200,7 +200,7 @@ Dependency resolution took 3.18 s (backtrack: 0/20).
 Would you like to merge these packages? [Yes/No] 
 ```
 
-That's the section for Gentoo users. Starting from this section onwards will be the general section, users of other distros can continue to follow from this section onwards
+That's the section for Gentoo users. **Starting from this section onwards will be the general section, users of other distros can continue to follow from this section onwards**
 
 Next is to turn on the service for Docker:
 
