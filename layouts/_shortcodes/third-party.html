@@ -1,15 +1,21 @@
 {{- /* Tự tạo danh sách: quét layouts/ tìm gói jsDelivr, hỏi npm registry giấy phép */ -}}
-{{- $pkgs := slice -}}
-{{- range $dir := slice "layouts/_partials" "layouts/_markup" "layouts/_shortcodes" -}}
-  {{- if fileExists $dir -}}
+{{- $specs := slice -}}
+{{- $dirs := slice "layouts" -}}
+{{- range seq 10 -}}
+  {{- $sub := slice -}}
+  {{- range $dir := $dirs -}}
     {{- range readDir $dir -}}
-      {{- if not .IsDir -}}
-        {{- range findRESubmatch `cdn\.jsdelivr\.net/npm/((?:@[a-z0-9._-]+/)?[a-z0-9._-]+)` (readFile (path.Join $dir .Name)) -}}
-          {{- $pkgs = $pkgs | append (index . 1) -}}
+      {{- $path := path.Join $dir .Name -}}
+      {{- if .IsDir -}}
+        {{- $sub = $sub | append $path -}}
+      {{- else -}}
+        {{- range findRESubmatch `cdn\.jsdelivr\.net/npm/((?:@[a-z0-9._-]+/)?[a-z0-9._-]+)(?:@([a-zA-Z0-9._^~-]+))?` (readFile $path) -}}
+          {{- $specs = $specs | append (printf "%s %s" (index . 1) (index . 2 | default "latest")) -}}
         {{- end -}}
       {{- end -}}
     {{- end -}}
   {{- end -}}
+  {{- $dirs = $sub -}}
 {{- end }}
 <table>
 <thead><tr><th>Project</th><th>License</th></tr></thead>
@@ -19,33 +25,67 @@
 <tr><td><a href="https://github.com/adityatelange/hugo-PaperMod">{{ $theme }}</a> (theme)</td><td>{{ index (split (readFile (printf "themes/%s/LICENSE" $theme)) "\n") 0 | strings.TrimSuffix " License" }}</td></tr>
 <tr><td><a href="https://github.com/alecthomas/chroma">Chroma</a> (code highlighting)</td><td>MIT</td></tr>
 <tr><td><a href="https://github.com/feathericons/feather">Feather Icons</a> (theme icons)</td><td>MIT</td></tr>
-{{- /* Đi theo phụ thuộc từng tầng cho đến khi hết gói mới */ -}}
-{{- $direct := $pkgs | uniq | sort }}
-{{- $seen := $direct }}
-{{- $queue := $direct }}
-{{- $licenses := newScratch }}
+{{- /* Mỗi mục trong hàng đợi là "tên khoảng-phiên-bản". jsDelivr đổi khoảng đó thành phiên bản cụ thể */ -}}
+{{- $queue := $specs | uniq | sort }}
+{{- $roots := $queue }}
+{{- $asked := $queue }}
+{{- $direct := slice }}
+{{- $seen := slice }}
+{{- $info := newScratch }}
 {{- range seq 50 }}
   {{- $next := slice }}
-  {{- range $pkg := $queue }}
-    {{- with try (resources.GetRemote (printf "https://registry.npmjs.org/%s/latest" $pkg)) }}
-      {{- if .Err }}{{ warnf "third-party: %s: %s" $pkg .Err }}
-      {{- else }}{{ with .Value | transform.Unmarshal }}
-        {{- with .license }}{{ $licenses.Set $pkg . }}{{ end }}
-        {{- range $name, $_ := .dependencies }}
-          {{- if not (or (hasPrefix $name "@types/") (in $seen $name)) }}
-            {{- $seen = $seen | append $name }}
-            {{- $next = $next | append $name }}
+  {{- range $spec := $queue }}
+    {{- $name := index (split $spec " ") 0 }}
+    {{- $range := strings.TrimPrefix (printf "%s " $name) $spec }}
+    {{- $version := "" }}
+    {{- $url := printf "https://data.jsdelivr.com/v1/packages/npm/%s/resolved?%s" $name (querify "specifier" $range) }}
+    {{- with try (resources.GetRemote $url) }}
+      {{- if .Err }}{{ warnf "third-party: %s: %s" $spec .Err }}
+      {{- else }}{{ with .Value }}{{ with (. | transform.Unmarshal).version }}{{ $version = . }}{{ end }}{{ end }}
+      {{- end }}
+    {{- end }}
+    {{- if not $version }}
+      {{- warnf "third-party: không tìm được phiên bản cho %s" $spec }}
+    {{- else }}
+      {{- $id := printf "%s@%s" $name $version }}
+      {{- if in $roots $spec }}{{ $direct = $direct | append $id }}{{ end }}
+      {{- if not (in $seen $id) }}
+        {{- $seen = $seen | append $id }}
+        {{- $info.Set $id (dict "name" $name "version" $version) }}
+        {{- with try (resources.GetRemote (printf "https://registry.npmjs.org/%s/%s" $name $version)) }}
+          {{- if .Err }}{{ warnf "third-party: %s: %s" $id .Err }}
+          {{- else }}{{ with .Value | transform.Unmarshal }}
+            {{- /* license có thể là chuỗi, object {type,url}, hoặc mảng "licenses" kiểu cũ */ -}}
+            {{- $types := slice }}
+            {{- $raw := .license | default .licenses }}
+            {{- with $raw }}
+              {{- range (cond (reflect.IsSlice .) . (slice .)) }}
+                {{- if reflect.IsMap . }}{{ with .type }}{{ $types = $types | append . }}{{ end }}
+                {{- else }}{{ $types = $types | append . }}
+                {{- end }}
+              {{- end }}
+            {{- end }}
+            {{- with $types }}{{ $info.Set (printf "license %s" $id) (delimit . " OR ") }}{{ end }}
+            {{- range $dep, $depRange := .dependencies }}
+              {{- $depSpec := printf "%s %s" $dep $depRange }}
+              {{- if not (or (hasPrefix $dep "@types/") (in $asked $depSpec)) }}
+                {{- $asked = $asked | append $depSpec }}
+                {{- $next = $next | append $depSpec }}
+              {{- end }}
+            {{- end }}
+          {{- end }}
           {{- end }}
         {{- end }}
-      {{- end }}
       {{- end }}
     {{- end }}
   {{- end }}
   {{- $queue = $next }}
 {{- end }}
 {{- with $queue }}{{ warnf "third-party: còn gói chưa quét: %v" . }}{{ end }}
-{{- range $pkg := $direct }}
-<tr><td><a href="https://www.npmjs.com/package/{{ $pkg }}">{{ $pkg }}</a></td><td>{{ $licenses.Get $pkg | default "see package page" }}</td></tr>
+{{- $direct = $direct | uniq | sort }}
+{{- range $id := $direct }}
+  {{- $p := $info.Get $id }}
+<tr><td><a href="https://www.npmjs.com/package/{{ $p.name }}/v/{{ $p.version }}">{{ $p.name }}</a> {{ $p.version }}</td><td>{{ $info.Get (printf "license %s" $id) | default "see package page" }}</td></tr>
 {{- end }}
 </tbody>
 </table>
@@ -55,26 +95,26 @@
 <table>
 <thead><tr><th>Project</th><th>License</th></tr></thead>
 <tbody>
-{{- range $pkg := . }}
-<tr><td><a href="https://www.npmjs.com/package/{{ $pkg }}">{{ $pkg }}</a></td><td>{{ $licenses.Get $pkg | default "see package page" }}</td></tr>
+{{- range $id := . }}
+  {{- $p := $info.Get $id }}
+<tr><td><a href="https://www.npmjs.com/package/{{ $p.name }}/v/{{ $p.version }}">{{ $p.name }}</a> {{ $p.version }}</td><td>{{ $info.Get (printf "license %s" $id) | default "see package page" }}</td></tr>
 {{- end }}
 </tbody>
 </table>
 </details>
 {{- end }}
-{{- /* Code đóng gói sẵn không hiện trong npm, nên lấy thêm file THIRD_PARTY_NOTICES của từng gói */ -}}
-{{- range $pkg := $seen | sort }}
-  {{- with try (resources.GetRemote (printf "https://cdn.jsdelivr.net/npm/%s/THIRD_PARTY_NOTICES" $pkg)) }}
-    {{- if .Err }}{{ warnf "third-party: %s: %s" $pkg .Err }}
+{{- range $id := $seen | sort }}
+  {{- with try (resources.GetRemote (printf "https://cdn.jsdelivr.net/npm/%s/THIRD_PARTY_NOTICES" $id)) }}
+    {{- if .Err }}{{ warnf "third-party: %s: %s" $id .Err }}
     {{- else }}{{ with .Value }}
 <details>
-<summary>Notices bundled with {{ $pkg }}</summary>
+<summary>Notices bundled with {{ $id }}</summary>
 <pre style="white-space: pre-wrap">{{ .Content }}</pre>
 </details>
     {{- end }}
     {{- end }}
   {{- end }}
 {{- end }}
-{{- if in $pkgs "@twemoji/api" }}
+{{- if findRE `@twemoji/api@` (delimit $seen " ") }}
 <p>Emoji graphics are from <a href="https://github.com/jdecked/twemoji">Twemoji</a>, Copyright Twitter, Inc. and other contributors, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
 {{- end }}
