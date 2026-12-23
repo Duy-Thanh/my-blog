@@ -30,3 +30,8 @@ enableEmoji = true
 # [[params.socialIcons]]
 #   name = "github"
 #   url = "https://github.com/Duy-Thanh"      # Đổi thành link GitHub xịn của mày
+
+[[menus.main]]
+  name = 'About'
+  pageRef = '/about'
+  weight = 10

@@ -1,0 +1,33 @@
+{{- /* Tự tạo danh sách: quét layouts/ tìm gói jsDelivr, hỏi npm registry giấy phép */ -}}
+{{- $pkgs := slice -}}
+{{- range $dir := slice "layouts/_partials" "layouts/_markup" "layouts/_shortcodes" -}}
+  {{- if fileExists $dir -}}
+    {{- range readDir $dir -}}
+      {{- if not .IsDir -}}
+        {{- range findRESubmatch `cdn\.jsdelivr\.net/npm/((?:@[a-z0-9._-]+/)?[a-z0-9._-]+)` (readFile (path.Join $dir .Name)) -}}
+          {{- $pkgs = $pkgs | append (index . 1) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end }}
+<table>
+<thead><tr><th>Project</th><th>License</th></tr></thead>
+<tbody>
+<tr><td><a href="https://github.com/gohugoio/hugo">Hugo</a></td><td>Apache-2.0</td></tr>
+{{- $theme := "PaperMod" }}
+<tr><td><a href="https://github.com/adityatelange/hugo-PaperMod">{{ $theme }}</a> (theme)</td><td>{{ index (split (readFile (printf "themes/%s/LICENSE" $theme)) "\n") 0 | strings.TrimSuffix " License" }}</td></tr>
+{{- range $pkg := $pkgs | uniq | sort }}
+  {{- $license := "see package page" }}
+  {{- with try (resources.GetRemote (printf "https://registry.npmjs.org/%s/latest" $pkg)) }}
+    {{- if .Err }}{{ warnf "third-party: %s: %s" $pkg .Err }}
+    {{- else }}{{ with (.Value | transform.Unmarshal).license }}{{ $license = . }}{{ end }}
+    {{- end }}
+  {{- end }}
+<tr><td><a href="https://www.npmjs.com/package/{{ $pkg }}">{{ $pkg }}</a></td><td>{{ $license }}</td></tr>
+{{- end }}
+</tbody>
+</table>
+{{- if in $pkgs "@twemoji/api" }}
+<p>Emoji graphics are from <a href="https://github.com/jdecked/twemoji">Twemoji</a>, Copyright Twitter, Inc. and other contributors, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+{{- end }}
