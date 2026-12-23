@@ -2,6 +2,7 @@ baseURL = 'https://nek0c7.pages.dev/'   # Hoặc domain cá nhân của mày n�
 languageCode = 'en-us'
 title = "nek0c7's Notes"
 theme = 'PaperMod'
+enableEmoji = true
 
 [sitemap]
   changefreq = 'weekly'

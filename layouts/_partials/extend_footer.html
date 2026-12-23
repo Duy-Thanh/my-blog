@@ -1,0 +1,27 @@
+<script src="https://cdn.jsdelivr.net/npm/@twemoji/api@latest/dist/twemoji.min.js" crossorigin="anonymous"></script>
+<script type="module">
+  import { emoticon } from 'https://cdn.jsdelivr.net/npm/emoticon@4.1.0/+esm';
+
+  const map = new Map();
+  for (const { emoji, emoticons } of emoticon) for (const e of emoticons) map.set(e, emoji);
+
+  const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const keys = [...map.keys()].sort((a, b) => b.length - a.length).map(escape).join('|');
+  // Tự nhận cả kiểu lặp ký tự cuối: ":))))", ":((", ":DDD", "=))"
+  // Chỉ đổi khi đứng riêng, tránh đụng "16:30" hay "key:value"
+  const pattern = new RegExp(`(^|\\s)(${keys})((?<=\\))\\)*|(?<=\\()\\(*|(?<=D)D*)?(?=$|[\\s.,!?)])`, 'g');
+
+  const main = document.querySelector('main');
+  if (main) {
+    const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (node.parentElement.closest('pre, code, script, style, svg, textarea')) continue;
+      node.nodeValue = node.nodeValue.replace(pattern, (_, before, key) => before + map.get(key));
+    }
+  }
+  if (window.twemoji) window.twemoji.parse(document.body, { folder: 'svg', ext: '.svg' });
+</script>
+<style>
+  img.emoji { display: inline; height: 1em; width: 1em; margin: 0 .05em; vertical-align: -0.1em; }
+</style>

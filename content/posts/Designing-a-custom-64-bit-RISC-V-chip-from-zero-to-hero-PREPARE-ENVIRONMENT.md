@@ -14,7 +14,7 @@ description = 'From zero to hero: Design your own chip!'
 
 Hello everyone, It's been 2 months since my last post about the 64-bit RISC-V Chip Design project. My work was really busy during those two months, and yesterday I just got a new job (at least with salary, not like my old job, thank God)
 
-I spent a day getting everything settled, and now, when everything is in order, we can start continuing our "little" project (well, maybe not so small :v)
+I spent a day getting everything settled, and now, when everything is in order, we can start continuing our "little" project (well, maybe not so small :melting_face:)
 
 Before starting this article, I would like to wish everyone a Merry Christmas and a time to enjoy the happiest and warmest Christmas and New Year holidays with your family!
 
