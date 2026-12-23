@@ -19,39 +19,61 @@
 <tr><td><a href="https://github.com/adityatelange/hugo-PaperMod">{{ $theme }}</a> (theme)</td><td>{{ index (split (readFile (printf "themes/%s/LICENSE" $theme)) "\n") 0 | strings.TrimSuffix " License" }}</td></tr>
 <tr><td><a href="https://github.com/alecthomas/chroma">Chroma</a> (code highlighting)</td><td>MIT</td></tr>
 <tr><td><a href="https://github.com/feathericons/feather">Feather Icons</a> (theme icons)</td><td>MIT</td></tr>
-{{- $deps := slice }}
-{{- range $pkg := $pkgs | uniq | sort }}
-  {{- $license := "see package page" }}
-  {{- with try (resources.GetRemote (printf "https://registry.npmjs.org/%s/latest" $pkg)) }}
-    {{- if .Err }}{{ warnf "third-party: %s: %s" $pkg .Err }}
-    {{- else }}{{ with .Value | transform.Unmarshal }}
-      {{- with .license }}{{ $license = . }}{{ end }}
-      {{- range $name, $_ := .dependencies }}{{ if not (hasPrefix $name "@types/") }}{{ $deps = $deps | append $name }}{{ end }}{{ end }}
-    {{- end }}
+{{- /* Đi theo phụ thuộc từng tầng cho đến khi hết gói mới */ -}}
+{{- $direct := $pkgs | uniq | sort }}
+{{- $seen := $direct }}
+{{- $queue := $direct }}
+{{- $licenses := newScratch }}
+{{- range seq 50 }}
+  {{- $next := slice }}
+  {{- range $pkg := $queue }}
+    {{- with try (resources.GetRemote (printf "https://registry.npmjs.org/%s/latest" $pkg)) }}
+      {{- if .Err }}{{ warnf "third-party: %s: %s" $pkg .Err }}
+      {{- else }}{{ with .Value | transform.Unmarshal }}
+        {{- with .license }}{{ $licenses.Set $pkg . }}{{ end }}
+        {{- range $name, $_ := .dependencies }}
+          {{- if not (or (hasPrefix $name "@types/") (in $seen $name)) }}
+            {{- $seen = $seen | append $name }}
+            {{- $next = $next | append $name }}
+          {{- end }}
+        {{- end }}
+      {{- end }}
+      {{- end }}
     {{- end }}
   {{- end }}
-<tr><td><a href="https://www.npmjs.com/package/{{ $pkg }}">{{ $pkg }}</a></td><td>{{ $license }}</td></tr>
+  {{- $queue = $next }}
+{{- end }}
+{{- with $queue }}{{ warnf "third-party: còn gói chưa quét: %v" . }}{{ end }}
+{{- range $pkg := $direct }}
+<tr><td><a href="https://www.npmjs.com/package/{{ $pkg }}">{{ $pkg }}</a></td><td>{{ $licenses.Get $pkg | default "see package page" }}</td></tr>
 {{- end }}
 </tbody>
 </table>
-{{- with complement $pkgs ($deps | uniq | sort) }}
+{{- with complement $direct ($seen | sort) }}
 <details>
 <summary>Libraries these packages depend on ({{ len . }})</summary>
 <table>
 <thead><tr><th>Project</th><th>License</th></tr></thead>
 <tbody>
 {{- range $pkg := . }}
-  {{- $license := "see package page" }}
-  {{- with try (resources.GetRemote (printf "https://registry.npmjs.org/%s/latest" $pkg)) }}
-    {{- if .Err }}{{ warnf "third-party: %s: %s" $pkg .Err }}
-    {{- else }}{{ with (.Value | transform.Unmarshal).license }}{{ $license = . }}{{ end }}
-    {{- end }}
-  {{- end }}
-<tr><td><a href="https://www.npmjs.com/package/{{ $pkg }}">{{ $pkg }}</a></td><td>{{ $license }}</td></tr>
+<tr><td><a href="https://www.npmjs.com/package/{{ $pkg }}">{{ $pkg }}</a></td><td>{{ $licenses.Get $pkg | default "see package page" }}</td></tr>
 {{- end }}
 </tbody>
 </table>
 </details>
+{{- end }}
+{{- /* Code đóng gói sẵn không hiện trong npm, nên lấy thêm file THIRD_PARTY_NOTICES của từng gói */ -}}
+{{- range $pkg := $seen | sort }}
+  {{- with try (resources.GetRemote (printf "https://cdn.jsdelivr.net/npm/%s/THIRD_PARTY_NOTICES" $pkg)) }}
+    {{- if .Err }}{{ warnf "third-party: %s: %s" $pkg .Err }}
+    {{- else }}{{ with .Value }}
+<details>
+<summary>Notices bundled with {{ $pkg }}</summary>
+<pre style="white-space: pre-wrap">{{ .Content }}</pre>
+</details>
+    {{- end }}
+    {{- end }}
+  {{- end }}
 {{- end }}
 {{- if in $pkgs "@twemoji/api" }}
 <p>Emoji graphics are from <a href="https://github.com/jdecked/twemoji">Twemoji</a>, Copyright Twitter, Inc. and other contributors, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>

@@ -35,3 +35,7 @@ enableEmoji = true
   name = 'About'
   pageRef = '/about'
   weight = 10
+
+# Cho phép tải file THIRD_PARTY_NOTICES (không có đuôi mở rộng)
+[security.http]
+  mediaTypes = ['^application/octet-stream']
