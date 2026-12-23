@@ -179,3 +179,91 @@ Would you like to merge these packages? [Yes/No]
 ```
 
 Installation will take some time, so please be patient. It usually takes a few minutes if you use Gentoo's pre-built binary, but if you don't enable the repository to use Gentoo's pre-built binary, your computer will have to be rebuilt and it will take a long time!
+
+And then Docker Compose:
+
+```bash
+sudo emerge --ask app-containers/docker-compose
+```
+
+**Press "Y"**:
+
+```bash
+These are the packages that would be merged, in order:
+
+Calculating dependencies ... done!
+Dependency resolution took 3.18 s (backtrack: 0/20).
+
+[binary  N g   ] app-containers/docker-cli-29.9.3-1  USE="(-selinux)" 
+[ebuild  N     ] app-containers/docker-compose-5.7.1 
+
+Would you like to merge these packages? [Yes/No] 
+```
+
+Next is to turn on the service for Docker. Depends on which version of Gentoo you use:
+
+**OpenRC**:
+
+```bash
+sudo rc-update add docker default
+sudo rc-service docker start
+```
+
+**systemd**:
+
+```bash
+sudo systemctl enable --now docker.service
+```
+
+After starting the Docker service, you still need to use `sudo` to use Docker. To avoid this, add the current user to the docker group:
+
+```bash
+sudo usermod -aG docker $USER
+```
+
+`$USER` is the variable name in Bash shell that stores the current user's username
+
+After adding a user to the Docker group, use this command to make the change take effect immediately, or log out and log back in for it to take effect:
+
+```bash
+newgrp docker
+```
+
+Finally, the equally important step is to check if Docker is installed correctly, run the following command without sudo:
+
+```bash
+docker run hello-world
+```
+
+If the result that appears is not an error requiring you to use sudo or something else, and returns something like this, then you have successfully installed Docker:
+
+```bash
+Unable to find image 'hello-world:latest' locally
+latest: Pulling from library/hello-world
+4f55086f7dd0: Pull complete 
+d5e71e642bf5: Download complete 
+Digest: sha256:8c1bdbe92e92a6c632bd8ece95b3547a40c7607df1e44fd91f649a030a4abdd1
+Status: Downloaded newer image for hello-world:latest
+
+Hello from Docker!
+This message shows that your installation appears to be working correctly.
+
+To generate this message, Docker took the following steps:
+ 1. The Docker client contacted the Docker daemon.
+ 2. The Docker daemon pulled the "hello-world" image from the Docker Hub.
+    (amd64)
+ 3. The Docker daemon created a new container from that image which runs the
+    executable that produces the output you are currently reading.
+ 4. The Docker daemon streamed that output to the Docker client, which sent it
+    to your terminal.
+
+To try something more ambitious, you can run an Ubuntu container with:
+ $ docker run -it ubuntu bash
+
+Share images, automate workflows, and more with a free Docker ID:
+ https://hub.docker.com/
+
+For more examples and ideas, visit:
+ https://docs.docker.com/get-started/
+```
+
