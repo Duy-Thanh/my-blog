@@ -186,7 +186,7 @@ And then Docker Compose:
 sudo emerge --ask app-containers/docker-compose
 ```
 
-**Press "Y"**:
+**Press "Y"** button on the keyboard to enable installation:
 
 ```bash
 These are the packages that would be merged, in order:
@@ -200,7 +200,7 @@ Dependency resolution took 3.18 s (backtrack: 0/20).
 Would you like to merge these packages? [Yes/No] 
 ```
 
-Next is to turn on the service for Docker. Depends on which version of Gentoo you use:
+Next is to turn on the service for Docker. Note, the systemd part can **apply** to other distros that also use systemd such as Debian, RHEL, Ubuntu, not necessarily Gentoo, so you can use this part if your computer is running systemd, or if you use OpenRC, use the Open part:
 
 **OpenRC**:
 
