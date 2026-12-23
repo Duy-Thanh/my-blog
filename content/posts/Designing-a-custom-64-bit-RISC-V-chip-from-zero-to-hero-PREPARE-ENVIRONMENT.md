@@ -1,7 +1,7 @@
 +++
 date = '2026-12-23T05:07:43Z'
 draft = false
-title = 'Designing a custom 64-bit RISC-V chip from zero to hero: PREAPRE ENVIRONMENT'
+title = 'Designing a custom 64-bit RISC-V chip from zero to hero: PREPARE ENVIRONMENT'
 tags = ["series", "long-series", "project", "big-project", "long-term-project", "riscv", "chipset", "systemverilog", "semiconductor", "rtl", "riscv64"]
 description = 'From zero to hero: Design your own chip!'
 +++
