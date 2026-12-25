@@ -325,3 +325,30 @@ By the way, here's a great question:
 *"So when launching a container, when using CMD ["/bin/bash"], NO SHELL is running before, then, how is the /bin/bash command launched?"*
 
 In fact, Docker does not need to have a shell running before launching `/bin/bash`. Docker Runtime (`runc`, where `runc` is an executable file that runs on the host operating system) uses syscall to spawn processes. Syscall (System Call) is the gateway for user area applications (Ring 3/EL0) to communicate and use kernel services that are located in a higher privileged area (Ring 0/EL1)
+
+The execution flow will essentially be:
+
+```mermaid
+flowchart TD
+    A["docker run -it my-image"] --> B["Docker CLI"]
+    B --> C["Docker Daemon"]
+    C --> D["containerd"]
+    D --> E["containerd-shim"]
+    E --> F["OCI Runtime<br/>runc"]
+
+    F --> G["Create container environment"]
+    G --> H["Configure namespaces"]
+    H --> I["Configure cgroups"]
+    I --> J["Configure root filesystem"]
+    J --> K["Prepare process execution"]
+
+    K --> L["execve('/bin/bash', argv, envp)"]
+    L --> M["Linux Kernel"]
+    M --> N["Load ELF executable"]
+    N --> O["Initialize process memory"]
+    O --> P["Start /bin/bash"]
+
+    style L fill:#1565c0,color:#fff
+    style M fill:#4527a0,color:#fff
+    style P fill:#00695c,color:#fff
+```
