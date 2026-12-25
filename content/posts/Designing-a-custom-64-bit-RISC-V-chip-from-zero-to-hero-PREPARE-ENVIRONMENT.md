@@ -405,3 +405,25 @@ FROM debian:trixie-slim
 
 It needs to be placed at the beginning of the `Dockerfile` file
 
+Next, to prepare in advance for `apt` to ask you Yes/No questions or input, set an environment variable to tell Debian that this is a non-interactive environment (because when building the image, there is no way to send input):
+
+```Dockerfile
+ENV DEBIAN_FRONTEND=noninteractive
+```
+
+This paragraph needs to be placed before the section installing the necessary software and tools. And the biggest block will be the one that installs the software using `apt`:
+
+```Dockerfile
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    make \
+    git \
+    ca-certificates \
+    python3 \
+    verilator \
+    iverilog \
+    gtkwave \
+    gcc-riscv64-unknown-elf \
+    binutils-riscv64-unknown-elf \
+    && rm -rf /var/lib/apt/lists/*
+```
