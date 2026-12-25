@@ -497,3 +497,71 @@ DEPRECATED: The legacy builder is deprecated and will be removed in a future rel
             https://docs.docker.com/go/buildx/
 ```
 
+Once the image has been built, we can absolutely create multiple containers with that one image, and later if needed, you can update this image by deleting the old image and running the build command again, so it's very convenient
+
+Now, we need to create the working container. The image itself is just like a hard drive that stores the OS, it's static, so we need to create a container, which is like a skeleton, and mount that image as rootfs. We also need a way to move the code we write from the host into the container
+
+Therefore, the easiest way is to create a temporary container each time we work and mount our working directory in the container (which is the /workspace directory) with our current working directory on the host computer.
+
+The following command can do that:
+
+```bash
+docker run -it --rm -v "$(pwd):/workspace" rv64i-dev
+```
+
+And since `/bin/bash` is currently PID 1, when you type `exit`, the container will also exit, and since this is a temporary container, our original image will be clean and completely reusable for the next run
+
+Now, try creating a file in your working directory on the host computer, then run the above command. Here, I will use `touch hello.txt` to create an empty `hello.txt` file, then run the temporary container launch command as above to check if it is really connected:
+
+```bash
+~/rv64i $ touch hello.txt
+~/rv64i $ ls
+Dockerfile  hello.txt
+docker run -it --rm -v "$(pwd):/workspace" rv64i-dev
+root@ac57923bfb5e:/workspace#
+```
+
+By default we are root, so there is no need to run sudo if unfortunately we need it later. Now that we are in our working directory in the container, let's try to check if the file hello.txt exists:
+
+```bash
+root@ac57923bfb5e:/workspace# ls
+Dockerfile  hello.txt
+root@ac57923bfb5e:/workspace#
+```
+
+Fine! Now type `exit` and check if any containers are still running:
+
+```bash
+root@ac57923bfb5e:/workspace# exit
+exit
+~/rv64i $ docker ps -a
+CONTAINER ID   IMAGE         COMMAND    CREATED      STATUS                  PORTS     NAMES
+d1180abd21f2   hello-world   "/hello"   2 days ago   Exited (0) 2 days ago             xenodochial_sammet
+```
+
+There are no more running containers, the `hello-world` container was used to check if Docker was installed correctly in the previous section and it has also exited, in addition there are no more running containers. For comparison, when the container is running, it will have (not counting the `hello-world` container):
+
+```bash
+~/rv64i $ docker ps -a
+CONTAINER ID   IMAGE         COMMAND       CREATED         STATUS                  PORTS     NAMES
+fa2fe034d77e   rv64i-dev     "/bin/bash"   6 seconds ago   Up 5 seconds                      cool_wiles
+d1180abd21f2   hello-world   "/hello"      2 days ago      Exited (0) 2 days ago             xenodochial_sammet
+```
+
+We can clearly see the difference when the container is running and a new container will appear using our `rv64i-dev` image. Since this is a temporary container, when you type `exit`, the container will exit (because /bin/bash is PID 1), and the container will also be purged from the list of containers when checked with `docker ps -a`
+
+# Conclusion
+
+In the next article of this series, we will learn together about SystemVerilog, our main programming language in this project. This is also the industry standard programming language that all semiconductor and chip development corporations such as Google, Apple, and Samsung use
+
+However, to go from a chip design specified by SystemVerilog to actually holding a chip of our own design requires one more step, which is through EDA and the PDK software suite
+
+Unfortunately, this is the hardest step because this is the most exclusive and closed playground from tools to libraries. Currently, Synopsis EDA and Cadence EDA are the two best tools, but they are closed and you have to pay millions of dollars to a clear legal entity with a PDK set that is closed by each chip foundry
+
+Even more difficult, PDK is not a unified set of libraries, but is exclusively based on the proprietary data of each chip foundry's machines and they do not share with each other. For example, TSMC's PDK is completely different from Samsung's PDK and Intel's PDK. Even Samsung does not know what TSMC's PDK is like, just as Intel cannot know what Samsung's PDK is like. It is each corporation's secret, protected as their vital asset. As well as difficulties due to geopolitical barriers, laws, and export control policies
+
+Therefore, EDA and molding into actual physical chips is beyond the coverage of this series. I can only suggest what you should do when you want to cast it into a real physical chip. Please understand that
+
+The Christmas and New Year holidays are coming. Hope you have a peaceful holiday with your loved ones!
+
+**Merry Christmas and Happy New Year 2027!**
