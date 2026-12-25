@@ -12,7 +12,7 @@ description = 'From zero to hero: Design your own chip!'
 
 # Introduction
 
-In the previous article we set up a development environment using Docker with the latest Debian 13 (trixie) image and development kit. Now is a good time to learn about SystemVerilog. This is an industry standard language used by chip design companies such as Google, Apple, Intel, Samsung, AMD, NVIDIA, .... to design their chips.
+In the previous article we set up a development environment using Docker with the latest Debian 13 (trixie) image and development kit. Now is a good time to learn about SystemVerilog. This is an industry standard language used by chip design companies such as Google, Apple, Intel, Samsung, AMD, NVIDIA, .... to design their chips
 
 Now, let's boot up our development environment:
 
