@@ -556,7 +556,7 @@ In the next article of this series, we will learn together about SystemVerilog, 
 
 However, to go from a chip design specified by SystemVerilog to actually holding a chip of our own design requires one more step, which is through EDA and the PDK software suite
 
-Unfortunately, this is the hardest step because this is the most exclusive and closed playground from tools to libraries. Currently, Synopsis EDA and Cadence EDA are the two best tools, but they are closed and you have to pay millions of dollars to a clear legal entity with a PDK set that is closed by each chip foundry
+Unfortunately, this is the hardest step because this is the most exclusive and closed playground from tools to libraries. Currently, Synopsys EDA and Cadence EDA are the two best tools, but they are closed and you have to pay millions of dollars to a clear legal entity with a PDK set that is closed by each chip foundry
 
 Even more difficult, PDK is not a unified set of libraries, but is exclusively based on the proprietary data of each chip foundry's machines and they do not share with each other. For example, TSMC's PDK is completely different from Samsung's PDK and Intel's PDK. Even Samsung does not know what TSMC's PDK is like, just as Intel cannot know what Samsung's PDK is like. It is each corporation's secret, protected as their vital asset. As well as difficulties due to geopolitical barriers, laws, and export control policies
 
