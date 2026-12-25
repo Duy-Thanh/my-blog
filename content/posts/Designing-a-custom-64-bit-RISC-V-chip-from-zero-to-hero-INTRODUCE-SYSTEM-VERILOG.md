@@ -10,3 +10,22 @@ description = 'From zero to hero: Design your own chip!'
 
 *Status: In progress*
 
+# Introduction
+
+In the previous article we set up a development environment using Docker with the latest Debian 13 (trixie) image and development kit. Now is a good time to learn about SystemVerilog. This is an industry standard language used by chip design companies such as Google, Apple, Intel, Samsung, AMD, NVIDIA, .... to design their chips.
+
+Now, let's boot up our development environment:
+
+```bash
+docker run -it --rm -v "$(pwd):/workspace" rv64i-dev
+```
+
+Wait for the shell to appear:
+
+```bash
+~/rv64i $ docker run -it --rm -v "$(pwd):/workspace" rv64i-dev
+root@fa2fe034d77e:/workspace#
+```
+
+And get ready for SystemVerilog today!
+
