@@ -427,3 +427,31 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     binutils-riscv64-unknown-elf \
     && rm -rf /var/lib/apt/lists/*
 ```
+
+Thus, the entire file content will be:
+
+```Dockerfile
+FROM debian:trixie-slim
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    make \
+    git \
+    ca-certificates \
+    python3 \
+    verilator \
+    iverilog \
+    gtkwave \
+    gcc-riscv64-unknown-elf \
+    binutils-riscv64-unknown-elf \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /workspace
+CMD ["/bin/bash"]
+```
+
+Open your editor (Visual Studio Code or whichever one you are familiar with), create a new folder to serve as your workspace, and paste the code above into a file named `Dockerfile` located at the root of that folder. Throughout this series, I will assume that you are using Visual Studio Code (it's free and has an extensive ecosystem)
+
+Now, press `Ctrl + \`` to open Terminal inside Visual Studio Code
