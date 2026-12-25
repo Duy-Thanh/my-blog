@@ -383,3 +383,25 @@ int main() {
 
 I plan to do a series about Docker right after this project, and I will talk in more detail about this, stay tuned!
 
+The next problem is the working directory. In containers, the default user is root and has no working directory. We need to create and set it to the working directory so that when the container starts up, we are already in the working directory, no need to `cd` anymore
+
+To do this, we can use 
+
+```Dockerfile
+RUN mkdir /workspace && cd /workspace
+```
+
+But wait, Docker even has its own keyword to solve this problem, so we will use it quickly. This command must be placed before `CMD ["/bin/bash"]` and of course after the entire software initialization and installation process is complete:
+
+```Dockerfile
+WORKDIR /workspace
+```
+
+The next issue is the OS container image we will use. Since we are committed to using Debian, at the time of writing, we have the latest version, Debian 13 (trixie). But Debian Trixie's original container image is crammed with unnecessary tools, so we'll use the slim version to remove those unnecessary tools:
+
+```Dockerfile
+FROM debian:trixie-slim
+```
+
+It needs to be placed at the beginning of the `Dockerfile` file
+
