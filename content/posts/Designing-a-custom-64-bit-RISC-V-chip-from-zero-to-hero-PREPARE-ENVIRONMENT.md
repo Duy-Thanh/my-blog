@@ -355,7 +355,7 @@ flowchart TD
 
 There are no steps that require launching any shell before launching `/bin/bash`
 
-There are no steps that require launching any shell before launching /bin/bash. Instead, `runc init` (launched by system call clone() from `runc` in the container) will start `/bin/bash` by `execve()` because `runc init` is holding PID 1 (equivalent to `init`) on Linux `runc init` is generated just to build and initialize the environment (Namespaces, cgroups, rootfs) and at this point it has done its job, and it has no processing code signal like Linux init does. Typically one would add a separate `init` like `tini`, so having an additional `runc init` occupying PID 1 would conflict with `tini` and the manually added init
+Instead, `runc init` (launched by system call clone() from `runc` in the container) will start `/bin/bash` by `execve()` because `runc init` is holding PID 1 (equivalent to `init`) on Linux `runc init` is generated just to build and initialize the environment (Namespaces, cgroups, rootfs) and at this point it has done its job, and it has no processing code signal like Linux init does. Typically one would add a separate `init` like `tini`, so having an additional `runc init` occupying PID 1 would conflict with `tini` and the manually added init
 
 Therefore, when an application has completed its task and has no further work to perform, it is only natural for it to exit. However, since the termination of PID 1 would trigger a "Kernel Panic" in Linux, the process must hand over control to an initial application, specifically one designed to run without exiting to prevent such a panic. In this context, that application would be either `/bin/bash` or `tini`
 
