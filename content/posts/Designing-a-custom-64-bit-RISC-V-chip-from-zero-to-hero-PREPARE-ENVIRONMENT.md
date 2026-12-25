@@ -353,13 +353,11 @@ flowchart TD
     style P fill:#00695c,color:#fff
 ```
 
-There are no steps that require launching any shell before launching `/bin/bash`
+There are no extra steps to launch an intermediate shell before `/bin/bash`. Instead, `runc init` (spawned via `clone()` inside the container) replaces itself with `/bin/bash` using `execve()`. Because runc init holds PID 1 only to set up the container environment (namespaces, cgroups, rootfs), its job ends right there, it has no signal-handling code like a real Linux init. If you add a dedicated init process like `tini`, leaving runc init on PID 1 would conflict with it.
 
-Instead, `runc init` (launched by system call clone() from `runc` in the container) will start `/bin/bash` by `execve()` because `runc init` is holding PID 1 (equivalent to `init`) on Linux `runc init` is generated just to build and initialize the environment (Namespaces, cgroups, rootfs) and at this point it has done its job, and it has no processing code signal like Linux init does. Typically one would add a separate `init` like `tini`, so having an additional `runc init` occupying PID 1 would conflict with `tini` and the manually added init
+Normally, when a program finishes its work, it exits. While the host's PID 1 exiting triggers a kernel panic, inside a container's PID namespace, PID 1 exiting causes the kernel to terminate all other processes in that namespace and shut down the container. That is why control is handed off directly to `/bin/bash` or `tini`.
 
-Therefore, when an application has completed its task and has no further work to perform, it is only natural for it to exit. However, since the termination of PID 1 would trigger a "Kernel Panic" in Linux, the process must hand over control to an initial application, specifically one designed to run without exiting to prevent such a panic. In this context, that application would be either `/bin/bash` or `tini`
-
-In this scenario, the exit code of PID 1 (e.g., `/bin/bash`) becomes the exit code of the container itself; furthermore, this approach saves a portion of the memory that would otherwise be occupied by `runc init`
+With this setup, the exit code of PID 1 (e.g., `/bin/bash`) becomes the exit code of the container itself, and you save the memory that runc init would otherwise keep occupying
 
 For example:
 
