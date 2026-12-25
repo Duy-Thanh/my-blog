@@ -353,7 +353,7 @@ flowchart TD
     style P fill:#00695c,color:#fff
 ```
 
-There are no extra steps to launch an intermediate shell before `/bin/bash`. Instead, `runc init` (spawned via `clone()` inside the container) replaces itself with `/bin/bash` using `execve()`. Because runc init holds PID 1 only to set up the container environment (namespaces, cgroups, rootfs), its job ends right there, it has no signal-handling code like a real Linux init. If you add a dedicated init process like `tini`, leaving runc init on PID 1 would conflict with it.
+There are no extra steps to launch an intermediate shell before `/bin/bash`. Instead, `runc init` replaces itself with `/bin/bash` using `execve()`. Because runc init holds PID 1 only to set up the container environment (namespaces, cgroups, rootfs), its job ends right there, it has no signal-handling code like a real Linux init. If you add a dedicated init process like `tini`, leaving runc init on PID 1 would conflict with it.
 
 Normally, when a program finishes its work, it exits. While the host's PID 1 exiting triggers a kernel panic, inside a container's PID namespace, PID 1 exiting causes the kernel to terminate all other processes in that namespace and shut down the container. That is why control is handed off directly to `/bin/bash` or `tini`.
 
