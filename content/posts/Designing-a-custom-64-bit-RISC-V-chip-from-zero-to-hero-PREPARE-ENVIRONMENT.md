@@ -334,7 +334,7 @@ flowchart TD
     B --> C["Docker Daemon"]
     C --> D["containerd"]
     D --> E["containerd-shim"]
-    E --> F["OCI Runtime<br/>runc"]
+    E --> F["OCI Runtime"]
 
     F --> G["Create container environment"]
     G --> H["Configure namespaces"]
@@ -352,3 +352,36 @@ flowchart TD
     style M fill:#4527a0,color:#fff
     style P fill:#00695c,color:#fff
 ```
+
+There are no steps that require launching any shell before launching `/bin/bash`
+
+There are no steps that require launching any shell before launching /bin/bash. Instead, `runc init` (launched by system call clone() from `runc` in the container) will start `/bin/bash` by `execve()` because `runc init` is holding PID 1 (equivalent to `init`) on Linux `runc init` is generated just to build and initialize the environment (Namespaces, cgroups, rootfs) and at this point it has done its job, and it has no processing code signal like Linux init does. Typically one would add a separate `init` like `tini`, so having an additional `runc init` occupying PID 1 would conflict with `tini` and the manually added init
+
+Therefore, when an application has completed its task and has no further work to perform, it is only natural for it to exit. However, since the termination of PID 1 would trigger a "Kernel Panic" in Linux, the process must hand over control to an initial application, specifically one designed to run without exiting to prevent such a panic. In this context, that application would be either `/bin/bash` or `tini`
+
+In this scenario, the exit code of PID 1 (e.g., `/bin/bash`) becomes the exit code of the container itself; furthermore, this approach saves a portion of the memory that would otherwise be occupied by `runc init`
+
+For example:
+
+```c
+#include <unistd.h>
+
+int main() {
+    char *args[] = {
+        "/bin/bash",
+        NULL
+    };
+
+    char *env[] = {
+        "PATH=/usr/bin:/bin",
+        NULL
+    };
+
+    execve("/bin/bash", args, env);
+
+    return 1;
+}
+```
+
+I plan to do a series about Docker right after this project, and I will talk in more detail about this, stay tuned!
+
