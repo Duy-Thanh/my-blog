@@ -454,4 +454,46 @@ CMD ["/bin/bash"]
 
 Open your editor (Visual Studio Code or whichever one you are familiar with), create a new folder to serve as your workspace, and paste the code above into a file named `Dockerfile` located at the root of that folder. Throughout this series, I will assume that you are using Visual Studio Code (it's free and has an extensive ecosystem)
 
-Now, press `` Ctrl + ` `` to open Terminal inside Visual Studio Code
+Now, press `` Ctrl + ` `` to open Terminal inside Visual Studio Code. Here, we need to do two things: Once the `Dockerfile` has been defined, we will use it to create a container image that comes with pre-installed toolkits (think of it as the "Swiss Army knife" for this entire project) and an interactive shell interface:
+
+```bash
+docker build -t rv64i-dev .
+```
+
+Now you will need to sit and wait for Docker to build the image for you, and if you do not encounter any errors, you will see long lines of logs running on the Terminal screen. Don't worry, it's doing its job!
+
+The build process is quite fast, because originally we just pulled the original Debian image and installed the toolkit, so it will depend more on your network speed than your computer configuration. It usually takes less than five minutes. If it takes longer, please wait patiently and don't press `Ctrl + C`!
+
+If you see these log lines at the end, the image has been built:
+
+```bash
+...
+Processing triggers for systemd (257.13-1~deb13u1) ...
+Processing triggers for libc-bin (2.41-12+deb13u6) ...
+Processing triggers for ca-certificates (20250419+deb13u1) ...
+Updating certificates in /etc/ssl/certs...
+0 added, 0 removed; done.
+Running hooks in /etc/ca-certificates/update.d...
+done.
+ ---> Removed intermediate container 9dad8272d198
+ ---> 5c16103cefa0
+Step 4/5 : WORKDIR /workspace
+ ---> Running in 3be8ddfa5630
+ ---> Removed intermediate container 3be8ddfa5630
+ ---> c4c9cdff22f1
+Step 5/5 : CMD ["/bin/bash"]
+ ---> Running in b57c3b890a9b
+ ---> Removed intermediate container b57c3b890a9b
+ ---> 3c27dcc08b65
+Successfully built 3c27dcc08b65
+Successfully tagged rv64i-dev:latest
+```
+
+***(Note: You might encounter this warning (2026/12/25), but don’t worry! It simply means that this command is slated for removal in a future release, and you can still use it for now. I will provide an update if anything changes later on!)***:
+
+```bash
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+```
+
